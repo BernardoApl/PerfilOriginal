@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowUpRight, Send } from 'lucide-react';
 import { profile, type Copy } from '../data/content';
 
@@ -6,6 +6,14 @@ export function Contact({ t }: { t: Copy }) {
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'failed' | 'required'>(
     'idle',
   );
+  const [slow, setSlow] = useState(false);
+  const [gmailUrl, setGmailUrl] = useState('');
+  useEffect(() => {
+    setSlow(false);
+    if (status !== 'sending') return;
+    const timer = setTimeout(() => setSlow(true), 6000);
+    return () => clearTimeout(timer);
+  }, [status]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (status === 'sending') return;
@@ -18,20 +26,31 @@ export function Contact({ t }: { t: Copy }) {
       setStatus('required');
       return;
     }
+    // FormData evita a requisição CORS prévia, que sozinha levava vários segundos no FormSubmit.
+    data.set('name', name);
+    data.set('email', email);
+    data.set('message', message);
+    data.set('_replyto', email);
+    data.set('_subject', 'Contato pelo portfólio');
+    data.set('_template', 'table');
+    const draft = new URLSearchParams({
+      view: 'cm',
+      fs: '1',
+      to: profile.email,
+      su: 'Contato pelo portfólio',
+      body: `${message}\n\n${name}\n${email}`,
+    });
+    // Endereços muito longos são recusados; nesse caso o rascunho abre sem o texto.
+    if (draft.toString().length > 1900) draft.delete('body');
+    setGmailUrl(`https://mail.google.com/mail/?${draft}`);
     setStatus('sending');
     try {
       const response = await fetch(`https://formsubmit.co/ajax/${profile.email}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        signal: AbortSignal.timeout(15000),
-        body: JSON.stringify({
-          name,
-          email,
-          message,
-          _replyto: email,
-          _subject: 'Contato pelo portfólio',
-          _template: 'table',
-        }),
+        headers: { Accept: 'application/json' },
+        // O FormSubmit entrega, mas já levou quase 40 s para responder.
+        signal: AbortSignal.timeout(90000),
+        body: data,
       });
       if (!response.ok) throw new Error('Contact failed');
       const result: unknown = await response.json();
@@ -90,8 +109,14 @@ export function Contact({ t }: { t: Copy }) {
           <small>{t.formNote}</small>
         </div>
         <p className={`form-feedback ${status}`} role="status">
-          {status !== 'idle' ? t[status] : ''}
+          {status === 'sending' ? (slow ? t.slow : '') : status !== 'idle' ? t[status] : ''}
         </p>
+        {status === 'failed' && (
+          <a className="button secondary" href={gmailUrl} target="_blank" rel="noreferrer">
+            {t.gmail}
+            <ArrowUpRight size={16} />
+          </a>
+        )}
       </form>
     </section>
   );

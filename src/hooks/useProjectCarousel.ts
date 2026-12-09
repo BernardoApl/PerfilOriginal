@@ -31,7 +31,7 @@ export function useProjectCarousel(count: number) {
     [],
   );
   const [viewportRef, api] = useEmblaCarousel(
-    { loop: count > 2, align: 'start', dragFree: true, duration: 35 },
+    { loop: count > 2, align: 'center', containScroll: false, dragFree: true, duration: 35 },
     plugins,
   );
 
@@ -76,6 +76,30 @@ export function useProjectCarousel(count: number) {
         .off('autoScroll:stop', onStop)
         .off('pointerDown', pause)
         .off('pointerUp', release);
+    };
+  }, [api]);
+
+  // Expõe a distância de cada slide ao centro (--d) para o CSS curvar e iluminar os cards.
+  useEffect(() => {
+    if (!api) return;
+    const focus = () => {
+      const root = api.rootNode().getBoundingClientRect();
+      const center = root.left + root.width / 2;
+      const slides = api.slideNodes();
+      const distances = slides.map((slide) => {
+        const rect = slide.getBoundingClientRect();
+        return rect.width ? (rect.left + rect.width / 2 - center) / rect.width : 0;
+      });
+      slides.forEach((slide, index) => {
+        const d = Math.max(-3, Math.min(3, distances[index]));
+        slide.style.setProperty('--d', d.toFixed(3));
+        slide.style.setProperty('--a', Math.abs(d).toFixed(3));
+      });
+    };
+    focus();
+    api.on('scroll', focus).on('reInit', focus).on('slideFocus', focus);
+    return () => {
+      api.off('scroll', focus).off('reInit', focus).off('slideFocus', focus);
     };
   }, [api]);
 

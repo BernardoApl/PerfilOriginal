@@ -46,34 +46,44 @@ export function ProjectCarousel({
           </button>
         </div>
       </div>
-      <div
-        className="carousel-viewport"
-        ref={carousel.viewportRef}
-        onMouseEnter={() => carousel.setHovered(true)}
-        onMouseLeave={() => carousel.setHovered(false)}
-        onFocusCapture={() => carousel.setFocused(true)}
-        onBlurCapture={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) carousel.setFocused(false);
-        }}
-        onKeyDown={(event) => {
-          if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-            event.preventDefault();
-            carousel.move(event.key === 'ArrowLeft' ? 'previous' : 'next');
-          }
-        }}
-      >
-        <div className="carousel-track">
-          {repos.map((repo, index) => (
-            <div
-              className="carousel-slide"
-              key={repo.id}
-              role="group"
-              aria-roledescription={t.slide}
-              aria-label={`${index + 1} / ${repos.length}`}
-            >
-              <ProjectCard repo={repo} index={index} t={t} language={language} />
-            </div>
-          ))}
+      <div className="film">
+        <div className="film-beam" aria-hidden="true" />
+        <div
+          className="carousel-viewport"
+          ref={carousel.viewportRef}
+          onMouseEnter={() => carousel.setHovered(true)}
+          onMouseLeave={() => carousel.setHovered(false)}
+          onFocusCapture={() => carousel.setFocused(true)}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) carousel.setFocused(false);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+              event.preventDefault();
+              carousel.move(event.key === 'ArrowLeft' ? 'previous' : 'next');
+            }
+          }}
+        >
+          <div className="carousel-track">
+            {repos.map((repo, index) => (
+              <div
+                className="carousel-slide"
+                key={repo.id}
+                role="group"
+                aria-roledescription={t.slide}
+                aria-label={`${index + 1} / ${repos.length}`}
+              >
+                <div className="film-edge" aria-hidden="true">
+                  <span>{index + 1}</span>
+                  <span>▸ {index + 1}A</span>
+                </div>
+                <ProjectCard repo={repo} t={t} language={language} />
+                <div className="film-edge film-edge-bottom" aria-hidden="true">
+                  <span>BERNARDO.DEV</span>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
       <div className="carousel-bottom">

@@ -59,10 +59,55 @@
 .carousel-arrow {
   width: 44px;
 }
+/* Película: ocupa a tela toda e permanece escura nos dois temas. */
+.film {
+  position: relative;
+  margin-inline: calc(50% - 50vw);
+  background: #050506;
+  isolation: isolate;
+}
+.film::before,
+.film::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 14%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(90deg, #050506, transparent);
+}
+.film::after {
+  inset: 0 0 0 auto;
+  transform: scaleX(-1);
+}
+/* Luz do projetor sobre o card central. */
+.film-beam {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(ellipse 30% 62% at 50% 34%, rgb(255 170 110 / 0.34), transparent 72%);
+  animation: projector 5s linear infinite;
+}
+@keyframes projector {
+  0%,
+  44%,
+  100% {
+    opacity: 1;
+  }
+  8%,
+  77% {
+    opacity: 0.74;
+  }
+  12%,
+  50%,
+  82% {
+    opacity: 0.94;
+  }
+}
 .carousel-viewport {
   overflow: hidden;
-  padding: 6px;
-  margin: -6px;
   cursor: grab;
 }
 .carousel-viewport:active {
@@ -71,119 +116,166 @@
 .carousel-track {
   display: flex;
   touch-action: pan-y pinch-zoom;
-  margin-left: -24px;
 }
 .carousel-slide {
-  flex: 0 0 38%;
+  --d: 0;
+  --a: 0;
+  flex: 0 0 clamp(280px, 27vw, 400px);
   min-width: 0;
-  padding-left: 24px;
+}
+.film-edge {
+  --hole: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 26'%3E%3Crect x='10' y='4' width='20' height='18' rx='4' fill='%23e9e2d8' fill-opacity='.82'/%3E%3C/svg%3E");
+  height: 54px;
+  padding: 2px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  color: #ff8a45;
+  font: 600 12px/1 var(--display);
+  letter-spacing: 1px;
+  background: var(--hole) 0 6px / 10% 26px repeat-x;
+}
+.film-edge-bottom {
+  align-items: flex-start;
+  justify-content: center;
+  background-position-y: 22px;
 }
 .project-card {
-  height: 100%;
-  border: 1px solid var(--line);
-  background: var(--bg);
-  transition: border-color 0.3s;
-}
-.project-card:hover,
-.project-card:focus-within {
-  border-color: var(--accent);
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 4 / 5.2;
+  margin: 4px 9px;
+  overflow: hidden;
+  border-radius: 6px;
+  color: #f8f3ee;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14);
+  background: linear-gradient(#3a1a0c, #0b0706 70%);
+  transform: perspective(1100px) rotateY(calc(var(--d) * -17deg))
+    scale(calc(1 - min(var(--a), 2) * 0.07));
 }
 .project-link {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-.project-cover {
-  position: relative;
-  min-height: 220px;
-  padding: 22px;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse at 90% 110%, var(--accent-soft), transparent 68%), var(--surface);
-  border-bottom: 1px solid var(--line);
-}
-.project-cover::after {
-  content: '';
   position: absolute;
   inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(var(--line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line) 1px, transparent 1px);
-  background-size: 48px 48px;
-  opacity: 0.16;
-  mask-image: linear-gradient(135deg, transparent, black);
-}
-.project-cover-top {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  color: var(--muted);
-  font-size: 9px;
-  letter-spacing: 1.5px;
+  flex-direction: column;
+  justify-content: flex-end;
 }
-.project-monogram {
-  display: block;
-  font-family: var(--display);
-  font-size: 112px;
-  line-height: 1.08;
-  font-weight: 700;
-  color: var(--accent);
-  letter-spacing: -4px;
-  margin-top: 12px;
+.project-link:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -5px;
 }
-.project-cover-language {
-  font-size: 10px;
-  color: var(--muted);
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
-.project-cover-arrow {
+/* Foto com cor de cinema: contraste firme e leve puxada quente. */
+.poster-art {
   position: absolute;
-  right: 22px;
-  bottom: 24px;
-  color: var(--accent);
-  transition: transform 0.25s;
+  inset: 0 -6%;
+  width: 112%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  filter: contrast(1.08) saturate(0.88) sepia(0.14);
+  transform: translateX(calc(var(--d) * -4%));
+  scale: 1.02;
+  transition: scale 4s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.project-link:hover .project-cover-arrow {
-  transform: translate(3px, -3px);
+.project-link:hover .poster-art,
+.project-link:focus-visible .poster-art {
+  scale: 1.1;
 }
 .project-body {
-  padding: 24px;
-  display: flex;
-  flex: 1;
-  flex-direction: column;
+  position: relative;
+  padding: 120px 22px 18px;
+  background: linear-gradient(transparent, rgb(8 5 4 / 0.6) 40%, rgb(8 5 4 / 0.95));
 }
 .project-body h3 {
-  font-size: 22px;
-  line-height: 1.25;
-  font-weight: 600;
-  overflow-wrap: anywhere;
+  font-family: var(--display);
+  font-size: clamp(22px, calc(168cqw / var(--longest)), 54px);
+  line-height: 0.95;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  text-transform: uppercase;
+  text-wrap: balance;
   margin-bottom: 12px;
 }
 .project-body p {
-  font-size: 13px;
-  color: var(--muted);
-  margin-bottom: 26px;
-  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #ddd3ca;
+  margin-bottom: 16px;
 }
 .project-meta {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  margin-top: auto;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-  font-size: 10px;
-  color: var(--muted);
+  gap: 14px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: #ddd3ca;
 }
-.project-meta > span:last-child {
+.project-language {
+  font-weight: 700;
+  color: #ff9a5c;
+}
+.project-stars {
   display: flex;
   align-items: center;
-  gap: 5px;
-  color: var(--accent);
+  gap: 4px;
+}
+.project-arrow {
+  margin-left: auto;
+  color: #ff9a5c;
+  transition: transform 0.25s;
+}
+.project-link:hover .project-arrow {
+  transform: translate(3px, -3px);
+}
+/* Cards longe do centro ficam na penumbra da sala. */
+.project-shade {
+  position: absolute;
+  inset: 0;
+  background: #050506;
+  pointer-events: none;
+  opacity: calc(min(max(var(--a) - 0.25, 0), 2) * 0.22);
+  transition: opacity 0.3s;
+}
+.project-link:hover .project-shade,
+.project-link:focus-visible .project-shade {
+  opacity: 0;
+}
+/* Contagem de abertura de filme enquanto o GitHub responde. */
+.film-leader {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.film-leader p {
+  margin: 0;
+}
+.film-leader span {
+  width: 54px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: conic-gradient(var(--accent) 0 25%, transparent 0);
+  animation: leader 1s linear infinite;
+}
+@keyframes leader {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-card,
+  .poster-art {
+    transform: none;
+  }
 }
 .carousel-bottom {
   display: flex;
@@ -222,9 +314,6 @@
   margin-bottom: 20px;
 }
 @media (max-width: 900px) {
-  .carousel-slide {
-    flex-basis: 55%;
-  }
   .projects-heading {
     align-items: start;
     flex-direction: column;
@@ -235,12 +324,12 @@
   }
 }
 @media (max-width: 640px) {
-  .carousel-slide {
-    flex-basis: 88%;
-    padding-left: 16px;
+  .film::before,
+  .film::after {
+    width: 5%;
   }
-  .carousel-track {
-    margin-left: -16px;
+  .carousel-slide {
+    flex-basis: 76vw;
   }
   .carousel-toolbar {
     align-items: start;
@@ -249,18 +338,6 @@
   }
   .carousel-controls {
     align-self: flex-end;
-  }
-  .project-cover {
-    min-height: 200px;
-  }
-  .project-monogram {
-    font-size: 96px;
-  }
-  .project-body {
-    padding: 20px;
-  }
-  .project-body h3 {
-    font-size: 20px;
   }
   .carousel-bottom {
     gap: 16px;

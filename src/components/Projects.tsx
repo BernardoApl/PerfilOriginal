@@ -1,4 +1,4 @@
-﻿import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { profile, type Copy, type Language } from '../data/content';
 import { useRepositories } from '../hooks/useRepositories';
 import { ProjectCarousel } from './projects/ProjectCarousel';
@@ -25,7 +25,12 @@ export function Projects({ t, language }: { t: Copy; language: Language }) {
           <p className="section-description">{t.projectsIntro}</p>
         </div>
         <div role="status" aria-live="polite" aria-busy={status === 'loading'}>
-          {status === 'loading' && <p className="feedback">{t.loading}</p>}
+          {status === 'loading' && (
+            <div className="feedback film-leader">
+              <span aria-hidden="true" />
+              <p>{t.loading}</p>
+            </div>
+          )}
           {status === 'error' && (
             <div className="feedback">
               <p>{t.error}</p>
