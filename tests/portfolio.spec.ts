@@ -53,7 +53,7 @@ test('GitHub failure can be retried', async ({ page }) => {
 });
 
 test('contact handles rejection and success without sending email', async ({ page }) => {
-  await page.route('https://formsubmit.co/**', (route) =>
+  await page.route('https://api.web3forms.com/**', (route) =>
     route.fulfill({ json: { success: false } }),
   );
   await page.goto('/');
@@ -65,8 +65,8 @@ test('contact handles rejection and success without sending email', async ({ pag
     page.getByText('Não foi possível enviar. Tente novamente ou entre em contato por email.'),
   ).toBeVisible();
   await expect(page.getByLabel('Nome', { exact: true })).toHaveValue('Teste local');
-  await page.route('https://formsubmit.co/**', (route) =>
-    route.fulfill({ json: { success: 'true' } }),
+  await page.route('https://api.web3forms.com/**', (route) =>
+    route.fulfill({ json: { success: true } }),
   );
   await page.getByRole('button', { name: 'Enviar mensagem' }).click();
   await expect(page.getByText('Mensagem enviada. Obrigado pelo contato!')).toBeVisible();

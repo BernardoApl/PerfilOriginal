@@ -1,19 +1,15 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { ArrowUpRight, Send } from 'lucide-react';
 import { profile, type Copy } from '../data/content';
+
+// Chave pública do Web3Forms: só permite enviar mensagens para o email cadastrado.
+const WEB3FORMS_KEY = '1d52d846-a32f-4098-9c36-e2c57d3ce3b8';
 
 export function Contact({ t }: { t: Copy }) {
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'failed' | 'required'>(
     'idle',
   );
-  const [slow, setSlow] = useState(false);
   const [gmailUrl, setGmailUrl] = useState('');
-  useEffect(() => {
-    setSlow(false);
-    if (status !== 'sending') return;
-    const timer = setTimeout(() => setSlow(true), 6000);
-    return () => clearTimeout(timer);
-  }, [status]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (status === 'sending') return;
@@ -26,13 +22,12 @@ export function Contact({ t }: { t: Copy }) {
       setStatus('required');
       return;
     }
-    // FormData evita a requisição CORS prévia, que sozinha levava vários segundos no FormSubmit.
+    data.set('access_key', WEB3FORMS_KEY);
     data.set('name', name);
     data.set('email', email);
     data.set('message', message);
-    data.set('_replyto', email);
-    data.set('_subject', 'Contato pelo portfólio');
-    data.set('_template', 'table');
+    data.set('subject', 'Contato pelo portfólio');
+    data.set('from_name', 'Portfólio Bernardo.dev');
     const draft = new URLSearchParams({
       view: 'cm',
       fs: '1',
@@ -45,11 +40,10 @@ export function Contact({ t }: { t: Copy }) {
     setGmailUrl(`https://mail.google.com/mail/?${draft}`);
     setStatus('sending');
     try {
-      const response = await fetch(`https://formsubmit.co/ajax/${profile.email}`, {
+      const response = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: { Accept: 'application/json' },
-        // O FormSubmit entrega, mas já levou quase 40 s para responder.
-        signal: AbortSignal.timeout(90000),
+        signal: AbortSignal.timeout(30000),
         body: data,
       });
       if (!response.ok) throw new Error('Contact failed');
@@ -58,7 +52,7 @@ export function Contact({ t }: { t: Copy }) {
         !result ||
         typeof result !== 'object' ||
         !('success' in result) ||
-        (result.success !== true && result.success !== 'true')
+        result.success !== true
       )
         throw new Error('Contact rejected');
       setStatus('success');
@@ -87,6 +81,8 @@ export function Contact({ t }: { t: Copy }) {
         </div>
       </div>
       <form onSubmit={submit} className="contact-form" aria-busy={status === 'sending'}>
+        {/* Isca para robôs: o Web3Forms descarta envios com este campo marcado. */}
+        <input type="checkbox" name="botcheck" hidden tabIndex={-1} aria-hidden="true" />
         <div className="form-row">
           <label>
             {t.name}
@@ -109,7 +105,7 @@ export function Contact({ t }: { t: Copy }) {
           <small>{t.formNote}</small>
         </div>
         <p className={`form-feedback ${status}`} role="status">
-          {status === 'sending' ? (slow ? t.slow : '') : status !== 'idle' ? t[status] : ''}
+          {status !== 'idle' && status !== 'sending' ? t[status] : ''}
         </p>
         {status === 'failed' && (
           <a className="button secondary" href={gmailUrl} target="_blank" rel="noreferrer">
